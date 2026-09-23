@@ -130,7 +130,7 @@
 
 ---
 
-## 🌐 Beyond the Code
+## 🌐 Beyond the Code 
 
 ```
 📷  Documentary Photography  — human narrative × technical landscapes
