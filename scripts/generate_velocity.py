@@ -54,13 +54,15 @@ def fetch_repo_daily_commits():
     dates = [since_dt.replace(tzinfo=None) + timedelta(days=i) for i in range(DAYS)]
     date_keys = [d.strftime("%Y-%m-%d") for d in dates]
 
-    # Fetch recently pushed repos (excludes profile repo & forks unless active)
+    # Fetch recently pushed repos (falls back to public /users/{username}/repos if token is repo-scoped)
+    public_repos_url = f"https://api.github.com/users/{USERNAME}/repos?sort=pushed&direction=desc&per_page=20&type=owner"
     if TOKEN:
-        repos_url = "https://api.github.com/user/repos?sort=pushed&direction=desc&per_page=20&affiliation=owner"
+        try:
+            repos = _gh_get("https://api.github.com/user/repos?sort=pushed&direction=desc&per_page=20&affiliation=owner")
+        except Exception:
+            repos = _gh_get(public_repos_url)
     else:
-        repos_url = f"https://api.github.com/users/{USERNAME}/repos?sort=pushed&direction=desc&per_page=20&type=owner"
-
-    repos = _gh_get(repos_url)
+        repos = _gh_get(public_repos_url)
     candidates = [
         r for r in repos
         if not r.get("fork") and r["name"].lower() != USERNAME.lower()
