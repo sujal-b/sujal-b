@@ -1,0 +1,39 @@
+name: Update Repository Velocity Figure
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # Daily at 00:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-velocity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install plotting dependencies
+        run: pip install matplotlib numpy
+
+      - name: Generate light & dark velocity SVGs
+        env:
+          GH_USERNAME: sujal-b
+          # Optional: add a fine-grained PAT as GH_STATS_TOKEN if you want private repo commits included
+          GH_TOKEN: ${{ secrets.GH_STATS_TOKEN || github.token }}
+        run: python scripts/generate_velocity.py
+
+      - name: Commit updated SVGs if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/velocity-dark.svg assets/velocity-light.svg
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update 30d repo velocity figure"
+            git push
+          fi
