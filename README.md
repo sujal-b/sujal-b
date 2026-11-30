@@ -30,10 +30,10 @@ AI Software Developer Intern at **Jio Platforms**, building bounded inference pi
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/velocity-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/velocity-light.svg" />
-    <img alt="30-Day Commit Cadence Across Active Repositories" src="./assets/velocity-dark.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/telemetry-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/telemetry-light.svg" />
+    <img alt="GitHub Telemetry" src="./assets/telemetry-dark.svg" width="100%" />
   </picture>
   <br/>
-  <sub><em>Figure 1: 30-day commit cadence across active repositories, updated daily via GitHub Actions.</em></sub>
+  <sub><em>Figure 1: GitHub telemetry &amp; language distribution, updated daily via GitHub Actions.</em></sub>
 </div>
