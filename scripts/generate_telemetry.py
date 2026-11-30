@@ -79,8 +79,9 @@ def fetch_telemetry():
     if other_bytes > 0:
         top_langs.append(("Other", other_bytes))
 
-    # Fetch 1-year contributions via GraphQL if token allows; otherwise fallback to commit search
+    # Fetch 1-year contributions & active days via GraphQL if token allows
     contributions_1y = None
+    active_days_1y = None
     if TOKEN:
         try:
             gql = {
@@ -88,7 +89,14 @@ def fetch_telemetry():
                 query($login: String!) {
                   user(login: $login) {
                     contributionsCollection {
-                      contributionCalendar { totalContributions }
+                      contributionCalendar {
+                        totalContributions
+                        weeks {
+                          contributionDays {
+                            contributionCount
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -96,9 +104,17 @@ def fetch_telemetry():
                 "variables": {"login": USERNAME},
             }
             res = _gh_request("https://api.github.com/graphql", gql)
-            contributions_1y = res["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"]
+            cal = res["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+            contributions_1y = cal["totalContributions"]
+            active_days_1y = sum(
+                1
+                for w in cal.get("weeks", [])
+                for d in w.get("contributionDays", [])
+                if d.get("contributionCount", 0) > 0
+            )
         except Exception:
             contributions_1y = None
+            active_days_1y = None
 
     if contributions_1y is None:
         try:
@@ -109,8 +125,8 @@ def fetch_telemetry():
 
     return {
         "contributions": contributions_1y,
+        "active_days": active_days_1y,
         "repos": repo_count,
-        "stars": stars,
         "latest": latest_repo,
         "langs": [(name, round(val * 100.0 / total_bytes, 1)) for name, val in top_langs],
     }
@@ -120,10 +136,11 @@ def render_svg(data: dict, theme_name: str, out_path: str):
     t = THEMES[theme_name]
     w, h = 880, 152
 
+    active_val = f"{data['active_days']}d" if data.get("active_days") is not None else "—"
     kpis = [
         ("CONTRIBUTIONS (1Y)", str(data["contributions"])),
+        ("ACTIVE DAYS (1Y)", active_val),
         ("REPOSITORIES", str(data["repos"])),
-        ("STARS EARNED", str(data["stars"])),
         ("LATEST ACTIVE", data["latest"]),
     ]
 
